@@ -53,18 +53,7 @@ public class HangmanUI : MonoBehaviour
 }
 
 
-    // Juste pour TESTER : appuie sur ESPACE pour passer à l'étape suivante du pendu
-    private void Update()
-    {
-        if (Input.GetKeyDown(KeyCode.Space))
-        {
-            currentStage++;
-            if (currentStage >= penduSprites.Length)
-                currentStage = penduSprites.Length - 1; // reste sur la dernière image
-
-            UpdateImage();
-        }
-    }
+   
     public void ResetStage()
 {
     currentStage = 0;

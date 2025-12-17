@@ -8,19 +8,26 @@ public class LetterButtonHandler : MonoBehaviour
     private UIDocument uiDocument;
     private Label wordLabel;
     private Label messageLabel;
-    private HangmanGameLogic gameLogic;
-    private HangmanUI hangmanUI;
+    // SUPPRESSION: private HangmanGameLogic gameLogic;
+    private HangmanUI hangmanUI; // NOTE: On pourrait aussi faire de HangmanUI un singleton, mais le laisser comme composant est acceptable ici car il est sur le même GameObject.
 
     private Coroutine blinkRoutine = null;
 
     private void OnEnable()
     {
         uiDocument = GetComponent<UIDocument>();
-        gameLogic = GetComponent<HangmanGameLogic>();
+        // SUPPRESSION: gameLogic = GetComponent<HangmanGameLogic>();
         hangmanUI = GetComponent<HangmanUI>();
        
+        // Vérification de l'existence du Singleton
+        if (HangmanGameLogic.Instance == null)
+        {
+             Debug.LogError("Le Singleton HangmanGameLogic est manquant !");
+             return;
+        }
 
-        var root = uiDocument.rootVisualElement;
+
+        VisualElement root = uiDocument.rootVisualElement;
 
         // Label pour afficher le mot
         wordLabel = root.Q<Label>("WordLabel");
@@ -54,12 +61,13 @@ public class LetterButtonHandler : MonoBehaviour
 
                 Debug.Log("Lettre cliquée : " + letter);
 
-                // On révèle la lettre dans le mot
-                string newMasked = gameLogic.RevealLetter(letter);
+                // UTILISATION du Singleton
+                string newMasked = HangmanGameLogic.Instance.RevealLetter(letter);
                 wordLabel.text = newMasked;
 
                 // Si la lettre est absente → erreur → pendu avance + opacité
-                if (!gameLogic.secretWord.Contains(letter.ToString()))
+                // UTILISATION du Singleton
+                if (!HangmanGameLogic.Instance.secretWord.Contains(letter.ToString()))
                 {
                     hangmanUI.AdvanceStage();
                     UpdateWarningOpacity();
@@ -68,8 +76,10 @@ public class LetterButtonHandler : MonoBehaviour
                 // Met à jour message (gagné / perdu) et éventuellement lock les boutons
                 UpdateMessageAndMaybeLock(root);
 
-                // IMPORTANT : on désactive ce bouton après utilisation
-                btn.SetEnabled(false);
+                // Le désactive (important pour la couleur grisée par défaut et l'interaction)
+               btn.SetEnabled(false); 
+               // Le rend totalement transparent (mais il occupe toujours sa place)
+               btn.style.opacity = 0f; 
             };
         }
          // Bouton Restart
@@ -85,11 +95,13 @@ public class LetterButtonHandler : MonoBehaviour
 
     private void UpdateMessageAndMaybeLock(VisualElement root)
     {
-        if (messageLabel == null || gameLogic == null)
+        // UTILISATION du Singleton
+        if (messageLabel == null || HangmanGameLogic.Instance == null)
             return;
 
         // Victoire
-        if (gameLogic.isWon)
+        // UTILISATION du Singleton
+        if (HangmanGameLogic.Instance.isWon)
         {
             messageLabel.text = "GAGNÉ !";
             messageLabel.style.color = new StyleColor(Color.green);
@@ -112,10 +124,14 @@ foreach (var b in buttons)
             return;
         }
         // Défaite
-        else if (gameLogic.isLost)
+        // UTILISATION du Singleton
+        else if (HangmanGameLogic.Instance.isLost)
         {
             messageLabel.text = "PERDU...";
             messageLabel.style.color = new StyleColor(Color.red);
+            // Afficher le mot secret
+            char[] secretChars = HangmanGameLogic.Instance.secretWord.ToCharArray();
+            wordLabel.text = string.Join(" ", secretChars);
 
            var buttons = root.Query<Button>().ToList();
 foreach (var b in buttons)
@@ -128,7 +144,8 @@ foreach (var b in buttons)
     }
     private void RestartGame(VisualElement root)
 {
-    if (gameLogic == null || hangmanUI == null)
+    // UTILISATION du Singleton
+    if (HangmanGameLogic.Instance == null || hangmanUI == null)
         return;
 
     // Stopper le clignotement s'il est en cours
@@ -139,11 +156,13 @@ foreach (var b in buttons)
     }
 
     // Relancer une nouvelle partie côté logique
-    gameLogic.StartNewGame();
+    // UTILISATION du Singleton
+    HangmanGameLogic.Instance.StartNewGame();
 
     // Mettre à jour l'affichage du mot
     if (wordLabel != null)
-        wordLabel.text = gameLogic.currentMasked;
+        // UTILISATION du Singleton
+        wordLabel.text = HangmanGameLogic.Instance.currentMasked;
 
     // Réinitialiser le message
     if (messageLabel != null)
@@ -160,18 +179,21 @@ foreach (var b in buttons)
     foreach (var b in buttons)
     {
         if (b.name.StartsWith("Btn") && b.name != "BtnRestart")
-            b.SetEnabled(true);
+            b.SetEnabled(true);  // Le rend à nouveau utilisable
+            b.style.opacity = 1f; // Le rend totalement visible
     }
 }
 
 
     private void UpdateWarningOpacity()
     {
-        if (messageLabel == null || gameLogic == null)
+        // UTILISATION du Singleton
+        if (messageLabel == null || HangmanGameLogic.Instance == null)
             return;
 
         // errors va de 0 à maxErrors (par ex. 7)
-        float ratio = Mathf.Clamp01((float)gameLogic.errors / gameLogic.maxErrors);
+        // UTILISATION du Singleton
+        float ratio = Mathf.Clamp01((float)HangmanGameLogic.Instance.errors / HangmanGameLogic.Instance.maxErrors);
 
         // UI Toolkit : 0 = transparent, 1 = opaque
         messageLabel.style.opacity = ratio;

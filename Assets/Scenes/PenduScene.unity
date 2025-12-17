@@ -266,9 +266,9 @@ GameObject:
   m_Component:
   - component: {fileID: 616446072}
   - component: {fileID: 616446071}
+  - component: {fileID: 616446075}
   - component: {fileID: 616446073}
   - component: {fileID: 616446074}
-  - component: {fileID: 616446075}
   m_Layer: 5
   m_Name: UIDocument
   m_TagString: Untagged
@@ -340,7 +340,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 616446070}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 01f042d9422745b4a91f5e79f1e20583, type: 3}
+  m_Script: {fileID: 11500000, guid: d3a3b17ddf37a2e45a1715b961c52cff, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
 --- !u!114 &616446075
@@ -352,7 +352,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 616446070}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 081588a4f919ebf41892a9c8a1eafb49, type: 3}
+  m_Script: {fileID: 11500000, guid: 95bb61599718efd4d9cbec724ab40ec6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
   words:
@@ -376,7 +376,7 @@ MonoBehaviour:
   - UNITY
   - PENDU
   - PATTERN
-  secretWord: POMME
+  secretWord: 
   currentMasked: 
   errors: 0
   maxErrors: 7

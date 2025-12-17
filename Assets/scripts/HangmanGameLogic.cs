@@ -2,6 +2,23 @@ using UnityEngine;
 
 public class HangmanGameLogic : MonoBehaviour
 {
+    // --- Singleton Pattern ---
+    public static HangmanGameLogic Instance { get; private set; }
+
+    private void Awake()
+    {
+        if (Instance != null && Instance != this)
+        {
+            Destroy(this); // Détruit cette instance si une autre existe déjà
+        }
+        else
+        {
+            Instance = this; // Définit cette instance comme le Singleton
+            // Optionnel: DontDestroyOnLoad(gameObject); si le script doit persister entre les scènes
+        }
+    }
+    // -------------------------
+
     [Header("Liste de mots (tu peux les modifier dans l'Inspector)")]
     public string[] words = new string[]
     {
